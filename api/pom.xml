@@ -37,13 +37,6 @@
 		</dependency>
 				
 		<!-- End OpenMRS core -->
-		
-		<dependency>
-			<groupId>joda-time</groupId>
-			<artifactId>joda-time</artifactId>
-			<type>jar</type>
-			<scope>test</scope>
-		</dependency>
 	</dependencies>
 	
 	<build>
