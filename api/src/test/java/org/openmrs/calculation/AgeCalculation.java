@@ -14,17 +14,16 @@
 package org.openmrs.calculation;
 
 import java.lang.reflect.Constructor;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.joda.time.Chronology;
-import org.joda.time.DateMidnight;
-import org.joda.time.Months;
-import org.joda.time.Years;
-import org.joda.time.chrono.ISOChronology;
 import org.openmrs.Cohort;
 import org.openmrs.api.context.Context;
 import org.openmrs.calculation.parameter.SimpleParameterDefinition;
@@ -91,17 +90,23 @@ public class AgeCalculation extends PatientAtATimeCalculation {
 		CalculationResult r = null;
 		Date birthdate = data.get(patientId);
 		if (birthdate != null) {
-			Chronology isoChronology = ISOChronology.getInstance();
-			DateMidnight birthDate = new DateMidnight(birthdate, isoChronology);
-			DateMidnight asOfDate = new DateMidnight(context.getNow(), isoChronology);
+			LocalDate birthDate = toLocalDate(birthdate);
+			LocalDate asOfDate = toLocalDate(context.getNow());
 			if (parameterValues != null && "months".equals(parameterValues.get("units"))) {
-				int months = Months.monthsBetween(birthDate, asOfDate).getMonths();
+				int months = (int) ChronoUnit.MONTHS.between(birthDate, asOfDate);
 				r = new SimpleResult(months, this, context);
 			} else {
-				int years = Years.yearsBetween(birthDate, asOfDate).getYears();
+				int years = (int) ChronoUnit.YEARS.between(birthDate, asOfDate);
 				r = new SimpleResult(years, this, context);
 			}
 		}
 		return r;
+	}
+	
+	/**
+	 * A java.sql.Date's toInstant() throws, so this goes through the milliseconds, which every Date has
+	 */
+	private static LocalDate toLocalDate(Date date) {
+		return LocalDate.ofInstant(Instant.ofEpochMilli(date.getTime()), ZoneId.systemDefault());
 	}
 }
